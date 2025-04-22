@@ -1,8 +1,8 @@
-venv/
-.DS_Store
 node_modules/
-CLAUDE.md
+.DS_Store
 AGENTS.md
-.claude
+venv/
 __pycache__/
 .idea/
+.claude
+CLAUDE.md
