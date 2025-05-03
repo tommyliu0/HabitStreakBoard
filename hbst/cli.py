@@ -5,6 +5,7 @@ from datetime import date
 from pathlib import Path
 
 from .store import Store
+from .metrics import completion_rate
 
 
 def streak(logs: list[str]) -> tuple[int, int]:
@@ -27,7 +28,8 @@ def streak(logs: list[str]) -> tuple[int, int]:
 def cmd_list(store: Store) -> int:
     for h in store.list():
         cur, lon = streak(h.logs)
-        print(f"- {h.name} (cur {cur}, max {lon}, days {len(h.logs)})")
+        rate = completion_rate(h.logs)
+        print(f"- {h.name} (cur {cur}, max {lon}, days {len(h.logs)}, {rate}% )")
     return 0
 
 
@@ -72,4 +74,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":  # pragma: no cover
     raise SystemExit(main())
-
