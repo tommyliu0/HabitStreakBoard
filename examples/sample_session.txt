@@ -1,0 +1,4 @@
+hbst add pushups
+hbst log pushups --date 2025-05-01
+hbst log pushups --date 2025-05-02
+hbst ls
