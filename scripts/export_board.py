@@ -5,6 +5,7 @@ from datetime import date
 
 from hbst.store import Store
 from hbst.cli import streak
+from hbst.metrics import completion_rate
 
 
 TEMPLATE = """
@@ -22,15 +23,15 @@ th{background:#f8f8f8;text-align:left}
 <h1>Habit Streak Board</h1>
 <p>As of {today}</p>
 <table>
- <tr><th>Habit</th><th>Current</th><th>Longest</th><th>Days</th></tr>
+ <tr><th>Habit</th><th>Current</th><th>Longest</th><th>Days</th><th>Rate</th></tr>
  {rows}
 </table>
 """
 
 
-def render_row(name: str, cur: int, lon: int, days: int) -> str:
+def render_row(name: str, cur: int, lon: int, days: int, rate: float) -> str:
     cls = "ok" if cur else "miss"
-    return f"<tr><td>{name}</td><td class='{cls}'>{cur}</td><td>{lon}</td><td>{days}</td></tr>"
+    return f"<tr><td>{name}</td><td class='{cls}'>{cur}</td><td>{lon}</td><td>{days}</td><td>{rate}%</td></tr>"
 
 
 def main(data_path: str, out_path: str) -> None:
@@ -38,7 +39,8 @@ def main(data_path: str, out_path: str) -> None:
     rows = []
     for h in s.list():
         cur, lon = streak(h.logs)
-        rows.append(render_row(h.name, cur, lon, len(h.logs)))
+        rate = completion_rate(h.logs)
+        rows.append(render_row(h.name, cur, lon, len(h.logs), rate))
     html = TEMPLATE.format(today=date.today().isoformat(), rows="\n ".join(rows))
     Path(out_path).write_text(html, encoding="utf-8")
 
@@ -50,4 +52,3 @@ if __name__ == "__main__":  # pragma: no cover
     ap.add_argument("-o", "--out", required=True)
     args = ap.parse_args()
     main(args.data, args.out)
-
